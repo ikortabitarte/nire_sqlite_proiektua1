@@ -1,4 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Camera from "expo-camera";
+import * as Location from "expo-location";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -6,7 +8,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
 import { getDB, initDB, seedDB } from "../db/db";
 import sareaInfoStatus from "../hooks/sarea-info-status";
@@ -112,6 +114,41 @@ export default function HomeTab() {
         return "Amaituta";
       default:
         return "";
+    }
+  };
+  // 1. KAMERA BAIMENA
+  const eskatuKameraBaimena = async () => {
+    const { status } = await Camera.requestCameraPermissionsAsync();
+
+    if (status === "granted") {
+      return true;
+    } else {
+      Alert.alert(
+        "Baimena behar da",
+        "Kamera baimena beharrezkoa da argazkiak   ateratzeko.",
+      );
+      return false;
+    }
+  };
+  // 2. KOKAPEN BAIMENA
+  const eskatuKokapenBaimena = async () => {
+    const { status } = await Location.requestForegroundPermissionsAsync();
+
+    if (status === "granted") {
+      // baimena lortzean koordenatuak kontsolan inprimatu ditzakegu
+      const location = await Location.getCurrentPositionAsync({});
+      console.log(
+        "Kokapena:",
+        location.coords.latitude,
+        location.coords.longitude,
+      );
+      return true;
+    } else {
+      Alert.alert(
+        "Baimena behar da",
+        "Kokapena behar dugu proiektua non dagoen          jakiteko.",
+      );
+      return false;
     }
   };
 
